@@ -1,0 +1,85 @@
+
+<main class="w-full max-w-2xl mx-auto p-4 md:p-12 animate-fadeIn select-none">
+  
+  <div class="glass-card p-6 md:p-8 flex flex-col items-center text-center space-y-6 relative overflow-hidden">
+    <!-- Brillo interno sutil -->
+    <div class="absolute -top-16 -left-16 w-36 h-36 bg-indigo-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+    <div class="space-y-2 relative z-10">
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-500/10 border border-emerald-500/25 rounded-lg text-[10px] font-bold text-emerald-450 shadow-md">
+        💻 PANEL DE FICHAJE AUTÓNOMO
+      </div>
+      <h2 class="text-2xl font-black text-white leading-tight">Registra tu Entrada</h2>
+      <p class="text-xs text-slate-400 font-semibold max-w-sm">
+        Haz clic en el botón para registrar tu asistencia diaria. El sistema validará tu IP y el Hostname de tu PC automáticamente.
+      </p>
+    </div>
+
+    <!-- ESTADO DE LA RONDA DEL DÍA -->
+    <div class="w-full bg-white/5 border border-white/5 p-4 rounded-2xl flex items-center justify-between text-left relative z-10 shadow-inner">
+      <div>
+        <span class="text-[9px] font-bold text-slate-500 uppercase tracking-widest block">Ronda de hoy</span>
+        <span class="text-xs font-black text-slate-200 mt-1 block">
+          {{ rondaActual ? (rondaActual.tipoClase === 'Presencial' ? '💻 Presencial (Clase Aula)' : '🏠 Desde Casa') : '🔒 No Habilitada / Cerrada' }}
+        </span>
+      </div>
+      <span class="text-[9px] font-black px-2.5 py-1.5 rounded-lg border whitespace-nowrap select-none"
+            [ngClass]="rondaActual ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20 shadow-md shadow-emerald-500/5' : 'bg-rose-500/10 text-rose-450 border-rose-500/20'">
+        {{ rondaActual ? 'ABIERTA' : 'CERRADA' }}
+      </span>
+    </div>
+
+    <!-- PANTALLA DE BLOQUEO PARA FICHAJE DESDE CASA -->
+    <div *ngIf="rondaActual && rondaActual.tipoClase === 'Casa'" class="w-full glass-card p-8 border border-amber-500/20 bg-amber-500/5 text-center space-y-4 rounded-3xl relative z-10">
+      <div class="w-16 h-16 bg-amber-500/10 text-amber-500 rounded-full flex items-center justify-center text-3xl mx-auto shadow-lg shadow-amber-500/5 select-none animate-pulse">
+        🏠
+      </div>
+      <h3 class="text-lg font-black text-white">Clase desde Casa Activa</h3>
+      <p class="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
+        El fichaje autónomo está deshabilitado para la sesión de hoy desde casa. 
+        El profesor registrará tu asistencia de forma manual durante la sesión virtual.
+      </p>
+    </div>
+
+    <!-- BANNER: YA FICHASTE HOY -->
+    <div *ngIf="yaFicho && rondaActual?.tipoClase !== 'Casa'"
+         class="w-full p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-center space-y-2 relative z-10 shadow-lg shadow-emerald-500/5">
+      <div class="w-14 h-14 bg-emerald-500/15 text-emerald-400 rounded-full flex items-center justify-center text-2xl mx-auto border border-emerald-500/20 select-none">
+        ✓
+      </div>
+      <h3 class="text-base font-black text-white">¡Asistencia ya registrada!</h3>
+      <p class="text-xs text-emerald-300 font-semibold">
+        {{ statusMessage }}
+      </p>
+      <p class="text-[10px] text-slate-400 font-semibold">
+        Tu fichaje de hoy ha quedado guardado correctamente. No es necesario volver a fichar.
+      </p>
+    </div>
+
+    <!-- BOTONES DE FICHAJE PRINCIPALES -->
+    <div *ngIf="!yaFicho && (!rondaActual || rondaActual.tipoClase !== 'Casa')" class="flex justify-center w-full pt-4 relative z-10">
+      
+      <!-- Entrada -->
+      <button (click)="fichar('Entrada')" [disabled]="loading || !rondaActual"
+              class="w-full max-w-sm py-6 px-6 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 disabled:opacity-40 text-white font-black text-sm rounded-2xl border-0 cursor-pointer shadow-lg shadow-emerald-500/20 flex flex-col items-center justify-center gap-2 active:scale-95 transition duration-200 btn-interactive">
+        <span class="text-2xl select-none" *ngIf="!loading">📥</span>
+        <span class="text-2xl select-none" *ngIf="loading">⏳</span>
+        <span>{{ loading ? 'REGISTRANDO...' : 'FICHAR ENTRADA' }}</span>
+      </button>
+
+    </div>
+
+    <!-- ALERTA DE FEEDBACK DE FICHAJE (solo errores) -->
+    <div class="w-full text-xs font-bold p-4 rounded-2xl animate-fadeIn border relative z-10 shadow-lg"
+         *ngIf="checkinStatus === 'error'"
+         [ngClass]="{
+           'bg-rose-500/10 border-rose-500/20 text-rose-450': checkinStatus === 'error'
+         }">
+      <span class="text-base mr-1.5 select-none">⚠️</span>
+      {{ statusMessage }}
+    </div>
+
+  </div>
+
+</main>
+

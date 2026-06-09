@@ -1,0 +1,218 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========================================================
+   TAJAMARCHECK - MIDNIGHT OBSIDIAN PREMIUM STYLING CONTRAST SYSTEM
+   ======================================================== */
+
+:root {
+  /* Advanced Glassmorphism (Enhanced Contrast) */
+  --glass-bg: rgba(26, 32, 53, 0.95) !important;
+  --glass-border: rgba(255, 255, 255, 0.22) !important;
+  --glass-border-glow: rgba(99, 102, 241, 0.6) !important;
+  --glass-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85) !important;
+}
+
+/* Tailwind Text Color Overrides for High Contrast */
+.text-slate-400 {
+  color: #cbd5e1 !important; /* Lighter slate-300 */
+}
+.text-slate-500 {
+  color: #94a3b8 !important; /* Lighter slate-400 */
+}
+.text-slate-350 {
+  color: #cbd5e1 !important;
+}
+.text-slate-300 {
+  color: #e2e8f0 !important; /* Lighter slate-200 */
+}
+.text-indigo-450, .text-indigo-400 {
+  color: #a5b4fc !important; /* Lighter indigo-300 */
+}
+.text-rose-450, .text-rose-400 {
+  color: #fecdd3 !important; /* Lighter rose-200 */
+}
+.text-amber-450, .text-amber-400 {
+  color: #fde68a !important; /* Lighter amber-200 */
+}
+.text-emerald-450, .text-emerald-400 {
+  color: #a7f3d0 !important; /* Lighter emerald-200 */
+}
+
+/* Tailwind Border and Background Opacity Overrides */
+.border-white\/10 {
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+.border-white\/5 {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+.bg-slate-900\/40 {
+  background-color: rgba(22, 28, 45, 0.85) !important;
+}
+.bg-slate-900\/60 {
+  background-color: rgba(22, 28, 45, 0.92) !important;
+}
+.bg-slate-950\/45 {
+  background-color: rgba(15, 23, 42, 0.9) !important;
+}
+.bg-white\/5 {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+.bg-white\/3 {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Low-Opacity Accent Button Overrides */
+.bg-violet-500\/10 {
+  background-color: rgba(139, 92, 246, 0.22) !important;
+}
+.bg-violet-500\/20 {
+  background-color: rgba(139, 92, 246, 0.35) !important;
+}
+.text-violet-300 {
+  color: #ddd6fe !important;
+}
+.border-violet-500\/30 {
+  border-color: rgba(139, 92, 246, 0.5) !important;
+}
+
+.bg-indigo-500\/10 {
+  background-color: rgba(99, 102, 241, 0.22) !important;
+}
+.bg-indigo-500\/20 {
+  background-color: rgba(99, 102, 241, 0.35) !important;
+}
+.text-indigo-300 {
+  color: #c7d2fe !important;
+}
+.border-indigo-500\/30 {
+  border-color: rgba(99, 102, 241, 0.5) !important;
+}
+
+.bg-amber-500\/10 {
+  background-color: rgba(245, 158, 11, 0.22) !important;
+}
+.bg-amber-500\/20 {
+  background-color: rgba(245, 158, 11, 0.35) !important;
+}
+.text-amber-300 {
+  color: #fde68a !important;
+}
+.border-amber-500\/30 {
+  border-color: rgba(245, 158, 11, 0.5) !important;
+}
+
+.bg-emerald-500\/10 {
+  background-color: rgba(16, 185, 129, 0.22) !important;
+}
+.bg-emerald-500\/20 {
+  background-color: rgba(16, 185, 129, 0.35) !important;
+}
+.text-emerald-300 {
+  color: #a7f3d0 !important;
+}
+.border-emerald-500\/30 {
+  border-color: rgba(16, 185, 129, 0.5) !important;
+}
+
+.bg-rose-500\/10 {
+  background-color: rgba(244, 63, 94, 0.22) !important;
+}
+.bg-rose-500\/20 {
+  background-color: rgba(244, 63, 94, 0.35) !important;
+}
+.text-rose-300 {
+  color: #fecdd3 !important;
+}
+.border-rose-500\/20 {
+  border-color: rgba(244, 63, 94, 0.45) !important;
+}
+
+/* Dark panel gradient overrides */
+.from-\[\#0c0f17\] {
+  --tw-gradient-from: #131924 !important;
+  --tw-gradient-to: rgba(19, 25, 36, 0) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+.via-\[\#07090e\] {
+  --tw-gradient-to: rgba(9, 12, 18, 0) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), #090c12 !important, var(--tw-gradient-to) !important;
+}
+.to-\[\#040508\] {
+  --tw-gradient-to: #030508 !important;
+}
+
+/* Form Inputs, Dropdown Select Lists & Placeholders Global Styling */
+input, select, textarea {
+  background-color: rgba(26, 32, 53, 0.95) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  backdrop-filter: blur(8px);
+}
+
+input::placeholder {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: rgba(99, 102, 241, 0.8) !important;
+  background-color: rgba(26, 32, 53, 0.98) !important;
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.35) !important;
+  outline: none !important;
+}
+
+/* ========================================================
+   TAJAMARCHECK - HIGH-CONTRAST CALENDAR LAYOUT OVERRIDES
+   ======================================================== */
+
+.calendar-grid-tile {
+  background: rgba(30, 41, 59, 0.6) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #cbd5e1 !important;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.calendar-grid-tile:hover {
+  transform: scale(1.12) !important;
+  z-index: 10 !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+/* Calendar status colors with enhanced readability */
+.tile-present {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  border: 1px solid rgba(52, 211, 153, 0.45) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.4) !important;
+  font-weight: 800 !important;
+}
+
+.tile-absence {
+  background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
+  border: 1px solid rgba(251, 113, 133, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px -4px rgba(244, 63, 94, 0.45) !important;
+  font-weight: 800 !important;
+}
+
+.tile-delay {
+  background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%) !important;
+  border: 1px solid rgba(252, 211, 77, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 20px -4px rgba(245, 158, 11, 0.45) !important;
+  font-weight: 800 !important;
+}
+
+.tile-nodata {
+  background: rgba(45, 55, 80, 0.85) !important; /* Lighter slate-blue for contrast */
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important; /* Maximum legibility for dates */
+  font-weight: 700 !important;
+}
+
+

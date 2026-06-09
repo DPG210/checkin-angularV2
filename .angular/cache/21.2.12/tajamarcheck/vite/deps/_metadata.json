@@ -1,0 +1,70 @@
+{
+  "hash": "541d39a0",
+  "configHash": "d23bd09d",
+  "lockfileHash": "85adba00",
+  "browserHash": "0d225ff8",
+  "optimized": {
+    "@angular/common": {
+      "src": "../../../../../../node_modules/@angular/common/fesm2022/common.mjs",
+      "file": "@angular_common.js",
+      "fileHash": "522c3be2",
+      "needsInterop": false
+    },
+    "@angular/common/http": {
+      "src": "../../../../../../node_modules/@angular/common/fesm2022/http.mjs",
+      "file": "@angular_common_http.js",
+      "fileHash": "f4ac0472",
+      "needsInterop": false
+    },
+    "@angular/core": {
+      "src": "../../../../../../node_modules/@angular/core/fesm2022/core.mjs",
+      "file": "@angular_core.js",
+      "fileHash": "38bfb9c5",
+      "needsInterop": false
+    },
+    "@angular/forms": {
+      "src": "../../../../../../node_modules/@angular/forms/fesm2022/forms.mjs",
+      "file": "@angular_forms.js",
+      "fileHash": "550139c9",
+      "needsInterop": false
+    },
+    "@angular/platform-browser": {
+      "src": "../../../../../../node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "file": "@angular_platform-browser.js",
+      "fileHash": "c1b4ae5f",
+      "needsInterop": false
+    },
+    "@angular/router": {
+      "src": "../../../../../../node_modules/@angular/router/fesm2022/router.mjs",
+      "file": "@angular_router.js",
+      "fileHash": "2b63a0a4",
+      "needsInterop": false
+    },
+    "rxjs": {
+      "src": "../../../../../../node_modules/rxjs/dist/esm5/index.js",
+      "file": "rxjs.js",
+      "fileHash": "d36fc2a3",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-ANMAU5F3": {
+      "file": "chunk-ANMAU5F3.js"
+    },
+    "chunk-SHHG2SBW": {
+      "file": "chunk-SHHG2SBW.js"
+    },
+    "chunk-5UJFXS3C": {
+      "file": "chunk-5UJFXS3C.js"
+    },
+    "chunk-ORK7SSMD": {
+      "file": "chunk-ORK7SSMD.js"
+    },
+    "chunk-JORY3WRG": {
+      "file": "chunk-JORY3WRG.js"
+    },
+    "chunk-GMLBTAPW": {
+      "file": "chunk-GMLBTAPW.js"
+    }
+  }
+}

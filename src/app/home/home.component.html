@@ -1,0 +1,893 @@
+<main class="w-full max-w-7xl mx-auto p-4 md:p-8 animate-fadeIn select-none">
+  
+  <!-- ======================================================== -->
+  <!-- VISTA ESTUDIANTE (ALUMNO) -->
+  <!-- ======================================================== -->
+  <div *ngIf="role === 'alumno'" class="space-y-6">
+    
+    <!-- Sección de Fichaje Móvil / Alerta -->
+    <div class="sm:hidden w-full bg-slate-900/60 border border-white/5 rounded-2xl p-4 flex items-center justify-between shadow-lg backdrop-blur-md">
+      <span class="text-xs font-bold text-slate-300">¿Listo para registrar tu asistencia?</span>
+      <a routerLink="/fichar" class="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-xs font-bold rounded-xl text-white transition decoration-none btn-interactive shadow-md shadow-emerald-500/10">
+        💻 Fichar
+      </a>
+    </div>
+
+    <!-- TARJETAS METRICAS (Dashboard) -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      
+      <!-- Asistencia % -->
+      <div class="glass-card card-accent-emerald p-6 flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold text-emerald-400 uppercase tracking-widest">Porcentaje Asistencia</span>
+          <h2 class="text-3xl md:text-4xl font-black text-white tracking-tight mt-1">{{ attendancePercentage }}%</h2>
+          <span class="text-[10px] font-semibold text-emerald-400 mt-1 block">✓ Asistencia regular requerida (85%)</span>
+        </div>
+        <div class="w-14 h-14 bg-emerald-500/10 text-emerald-400 rounded-2xl flex items-center justify-center text-xl font-bold border border-emerald-500/20 shadow-lg shadow-emerald-500/5 select-none">
+          📈
+        </div>
+      </div>
+
+      <!-- Faltas -->
+      <div [routerLink]="['/asistencia']" [queryParams]="{ tipo: 'falta' }" class="glass-card card-accent-ruby p-6 flex items-center justify-between cursor-pointer hover:scale-105 active:scale-95 transition">
+        <div>
+          <span class="text-[10px] font-bold text-rose-400 uppercase tracking-widest">Faltas Totales</span>
+          <h2 class="text-3xl md:text-4xl font-black text-rose-500 tracking-tight mt-1">{{ absencesCount }}</h2>
+          <span class="text-[10px] font-semibold text-slate-400 mt-1 block">Faltas acumuladas pendientes de justificar</span>
+        </div>
+        <div class="w-14 h-14 bg-rose-500/10 text-rose-400 rounded-2xl flex items-center justify-center text-xl font-bold border border-rose-500/20 shadow-lg shadow-rose-500/5 select-none">
+          ❌
+        </div>
+      </div>
+
+      <!-- Retrasos -->
+      <div [routerLink]="['/asistencia']" [queryParams]="{ tipo: 'retraso' }" class="glass-card card-accent-amber p-6 flex items-center justify-between cursor-pointer hover:scale-105 active:scale-95 transition">
+        <div>
+          <span class="text-[10px] font-bold text-amber-400 uppercase tracking-widest">Retrasos Totales</span>
+          <h2 class="text-3xl md:text-4xl font-black text-amber-500 tracking-tight mt-1">{{ delaysCount }}</h2>
+          <span class="text-[10px] font-semibold text-slate-400 mt-1 block">Llegadas tarde acumuladas en este trimestre</span>
+        </div>
+        <div class="w-14 h-14 bg-amber-500/10 text-amber-400 rounded-2xl flex items-center justify-center text-xl font-bold border border-amber-500/20 shadow-lg shadow-amber-500/5 select-none">
+          ⚠️
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SECCIÓN MI ORDENADOR VINCULADO -->
+    <div class="glass-card card-accent-indigo p-6 flex flex-col sm:flex-row items-center justify-between shadow-2xl relative overflow-hidden backdrop-blur-md gap-4">
+      <div class="absolute -top-10 -right-10 w-24 h-24 bg-indigo-500/10 rounded-full blur-xl"></div>
+      
+      <div class="flex items-center gap-4">
+        <div class="w-14 h-14 bg-indigo-500/10 text-indigo-400 rounded-2xl flex items-center justify-center text-xl font-bold border border-indigo-500/20 shadow-lg select-none">
+          💻
+        </div>
+        <div>
+          <span class="text-[10px] font-bold text-indigo-400 uppercase tracking-widest block">Mi Ordenador Asignado</span>
+          <h3 class="text-xl font-black text-white mt-0.5 tracking-tight" *ngIf="miPcAsignado">
+            {{ miPcAsignado.nombreDispositivo }}
+          </h3>
+          <h3 class="text-lg font-black text-slate-400 mt-0.5" *ngIf="!miPcAsignado">
+            Ninguno Vinculado
+          </h3>
+          <span class="text-[10px] font-semibold text-slate-400 mt-1 block" *ngIf="miPcAsignado">
+            IP Registrada: <strong class="text-indigo-300">{{ miPcAsignado.direccionIP }}</strong>
+          </span>
+          <span class="text-[10px] font-semibold text-rose-400 mt-1 block" *ngIf="!miPcAsignado">
+            Debes vincular el PC del aula que estás usando para poder fichar.
+          </span>
+        </div>
+      </div>
+      
+      <div *ngIf="!miPcAsignado">
+        <button (click)="abrirModalVincularPc()" class="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-xs font-black text-white rounded-xl cursor-pointer active:scale-95 transition shadow-lg shadow-indigo-500/10 whitespace-nowrap btn-interactive">
+          VINCULAR PC AHORA
+        </button>
+      </div>
+    </div>
+
+    <!-- PANEL PRINCIPAL (Calendario + Lista) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- LADO IZQUIERDO: Calendario Multi-Mensual -->
+      <div class="lg:col-span-7 glass-card p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h3 class="text-lg font-black text-white">Calendario de Asistencia</h3>
+              <p class="text-xs text-slate-400 font-semibold mt-0.5">Consulta de incidencias por día</p>
+            </div>
+            
+            <!-- Controles de Navegación del Calendario -->
+            <div class="flex items-center gap-1.5 bg-white/5 border border-white/10 p-1.5 rounded-xl">
+              <button (click)="prevMonth()" class="w-8 h-8 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 text-white flex items-center justify-center cursor-pointer active:scale-90 transition">
+                ◀
+              </button>
+              <span class="text-xs font-bold text-indigo-300 px-3 min-w-[125px] text-center">
+                {{ monthNames[currentCalendarDate.getMonth()] }} {{ currentCalendarDate.getFullYear() }}
+              </span>
+              <button (click)="nextMonth()" class="w-8 h-8 rounded-lg bg-white/5 border border-white/10 hover:bg-white/10 text-white flex items-center justify-center cursor-pointer active:scale-90 transition">
+                ▶
+              </button>
+            </div>
+          </div>
+
+          <!-- DÍAS DE LA SEMANA -->
+          <div class="grid grid-cols-7 gap-2 text-center text-[10px] font-bold text-indigo-300 uppercase tracking-widest mb-3">
+            <span>Lun</span>
+            <span>Mar</span>
+            <span>Mie</span>
+            <span>Jue</span>
+            <span>Vie</span>
+            <span>Sab</span>
+            <span>Dom</span>
+          </div>
+
+          <!-- GRID DE DÍAS -->
+          <div class="grid grid-cols-7 gap-2">
+            <div *ngFor="let day of calendarDays" 
+                 class="aspect-square flex flex-col items-center justify-center rounded-xl text-xs font-black transition duration-200 relative group calendar-grid-tile shadow-sm select-none"
+                 [ngClass]="{
+                   'tile-present': day.status === 'present',
+                   'tile-absence': day.status === 'absence',
+                   'tile-delay': day.status === 'delay',
+                   'tile-nodata': day.status === 'nodata',
+                   'opacity-0 pointer-events-none': day.status === 'empty'
+                 }">
+              {{ day.dayNumber }}
+              
+              <!-- Indicator dots -->
+              <span *ngIf="day.status === 'absence'" class="w-1.5 h-1.5 rounded-full bg-white absolute bottom-1.5 shadow-md"></span>
+              <span *ngIf="day.status === 'delay'" class="w-1.5 h-1.5 rounded-full bg-white absolute bottom-1.5 shadow-md"></span>
+              
+              <!-- Hover Tooltip -->
+              <div *ngIf="day.status !== 'empty'" class="absolute hidden group-hover:block bottom-12 left-1/2 -translate-x-1/2 bg-slate-950/90 border border-white/10 text-white text-[10px] font-bold py-1.5 px-3 rounded-lg whitespace-nowrap z-20 shadow-xl leading-none backdrop-blur-sm animate-fadeIn">
+                <span *ngIf="day.status === 'present'" class="text-emerald-400 font-bold">Presente</span>
+                <span *ngIf="day.status === 'absence'" class="text-rose-400 font-bold">Falta</span>
+                <span *ngIf="day.status === 'delay'" class="text-amber-400 font-bold">Retraso</span>
+                <span *ngIf="day.status === 'nodata'" class="text-slate-400 font-bold">Sin datos</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leyenda -->
+        <div class="flex flex-wrap items-center gap-4 mt-6 pt-4 border-t border-white/5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded tile-present !w-3 !h-3"></span> Presente</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded tile-delay !w-3 !h-3"></span> Retraso</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded tile-absence !w-3 !h-3"></span> Falta</div>
+          <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded tile-nodata !w-3 !h-3"></span> Sin Datos</div>
+        </div>
+
+      </div>
+
+      <!-- LADO DERECHO: Historial Detallado -->
+      <div class="lg:col-span-5 glass-card p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-black text-white">Historial de Incidencias</h3>
+              <p class="text-xs text-slate-400 font-semibold mt-0.5">Retrasos y ausencias recientes</p>
+            </div>
+            <a routerLink="/asistencia" class="text-xs text-indigo-300 hover:underline">Ver todo</a>
+          </div>
+          
+          <div class="space-y-4 max-h-[300px] overflow-y-auto pr-1">
+            <!-- Cargando -->
+            <div *ngIf="loading" class="text-center text-xs font-semibold py-8 text-slate-400">
+              Cargando registros...
+            </div>
+            
+            <!-- Lista Vacía -->
+            <div *ngIf="!loading && absences.length === 0 && delays.length === 0" class="text-center py-8 text-slate-400 font-bold text-xs bg-white/5 rounded-2xl border border-dashed border-white/10">
+              🎉 ¡Excelente! Sin incidencias de asistencia.
+            </div>
+
+            <!-- Faltas -->
+            <div *ngFor="let abs of absences" class="bg-rose-500/5 border border-rose-500/15 rounded-2xl p-4 flex flex-col hover:bg-rose-500/10 transition duration-200 shadow-sm gap-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 bg-rose-500 text-white rounded-xl flex items-center justify-center text-xs font-black shadow-lg shadow-rose-500/10 border border-rose-400/20">F</div>
+                  <div>
+                    <h4 class="text-xs font-black text-slate-200 leading-none">{{ abs.subject }}</h4>
+                    <span class="text-[10px] font-bold text-slate-500 mt-1.5 block">{{ abs.time }}</span>
+                  </div>
+                </div>
+                <span class="text-[10px] font-black text-rose-400 bg-rose-500/10 border border-rose-500/20 px-2.5 py-1.5 rounded-lg whitespace-nowrap">{{ abs.date | date:'dd MMM yyyy' }}</span>
+              </div>
+              
+              <!-- Justificación del alumno -->
+              <div class="flex items-center justify-between border-t border-rose-500/10 pt-2.5 mt-0.5">
+                <div class="text-[10px] font-semibold text-slate-400 max-w-[70%]">
+                  <span *ngIf="abs.justificacion" class="italic">"{{ abs.justificacion }}"</span>
+                  <span *ngIf="!abs.justificacion" class="text-rose-400/70">Sin justificación presentada</span>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                  <span *ngIf="abs.estaJustificada" class="text-[9px] font-black px-2 py-0.5 bg-emerald-500/10 text-emerald-450 border border-emerald-500/20 rounded-lg">
+                    JUSTIFICADA
+                  </span>
+                  <span *ngIf="abs.justificacion && !abs.estaJustificada" class="text-[9px] font-black px-2 py-0.5 bg-amber-500/10 text-amber-450 border border-amber-500/20 rounded-lg">
+                    PENDIENTE
+                  </span>
+                  <button *ngIf="!abs.estaJustificada" (click)="abrirModalJustificar(abs)" class="px-2.5 py-1 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/25 border border-indigo-500/20 text-[9px] font-black text-indigo-350 transition active:scale-95 cursor-pointer">
+                    {{ abs.justificacion ? 'Editar' : 'Justificar' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Retrasos -->
+            <div *ngFor="let del of delays" class="bg-amber-500/5 border border-amber-500/15 rounded-2xl p-4 flex items-center justify-between hover:bg-amber-500/10 transition duration-200 shadow-sm">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 bg-amber-500 text-white rounded-xl flex items-center justify-center text-xs font-black shadow-lg shadow-amber-500/10 border border-amber-400/20">R</div>
+                <div>
+                  <h4 class="text-xs font-black text-slate-200 leading-none">{{ del.subject }}</h4>
+                  <span class="text-[10px] font-bold text-slate-500 mt-1.5 block">{{ del.time }} - {{ del.text }}</span>
+                </div>
+              </div>
+              <span class="text-[10px] font-black text-amber-400 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1.5 rounded-lg whitespace-nowrap">{{ del.date | date:'dd MMM yyyy' }}</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- VISTA PROFESOR (GESTIÓN DE RONDAS & EQUIPOS) -->
+  <!-- ======================================================== -->
+  <div *ngIf="role === 'profesor'" class="space-y-8">
+    
+    <!-- SECCIÓN CONTROLES DE RONDA DIARIA -->
+    <div class="bg-gradient-to-br from-[#0c0f17] via-[#07090e] to-[#040508] text-white border border-white/5 shadow-2xl rounded-3xl p-6 md:p-8 flex flex-col xl:flex-row items-center justify-between relative overflow-hidden backdrop-blur-xl gap-6">
+      <!-- Decoración interior -->
+      <div class="absolute -top-16 -right-16 w-36 h-36 bg-indigo-500/10 rounded-full blur-2xl"></div>
+      <div class="absolute -bottom-16 -left-16 w-32 h-32 bg-violet-500/5 rounded-full blur-2xl"></div>
+      
+      <div class="relative z-10 space-y-2 text-center xl:text-left flex-1">
+        <div class="inline-flex items-center px-3 py-1 bg-indigo-500/10 border border-indigo-500/25 rounded-lg text-[10px] font-black text-indigo-400 tracking-wider uppercase shadow-md select-none">
+          Rondas de Asistencia Diaria
+        </div>
+        <h2 class="text-2xl font-black tracking-tight leading-tight">Configurar Ronda de Fichaje</h2>
+        <p class="text-slate-300 text-xs font-semibold leading-relaxed max-w-lg">
+          Abre la ronda del día. Elige si se ficha desde la red local del aula (valida IP + Hostname) o si la clase es desde casa (el profesor pasará lista manual).
+        </p>
+      </div>
+
+      <!-- Action Panel (Unified Controls) -->
+      <div class="relative z-10 flex flex-col xl:flex-row items-stretch xl:items-end gap-5 bg-slate-950/45 border border-white/10 p-6 rounded-3xl backdrop-blur-md shadow-2xl transition hover:border-white/15 w-full">
+        
+        <!-- Modalidad -->
+        <div class="flex flex-col w-full xl:w-auto">
+          <label class="text-[9px] font-bold text-indigo-400 uppercase tracking-widest mb-1.5 pl-1 select-none font-sans">Modalidad de Fichaje</label>
+          <select [(ngModel)]="rondaTipo" class="bg-slate-950/80 border border-white/10 hover:border-indigo-500/40 rounded-xl px-4 py-2.5 text-xs text-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 cursor-pointer font-bold select-none min-w-[220px] transition-all shadow-inner">
+            <option value="Presencial" class="bg-slate-950 text-white">Presencial (Desde Clase)</option>
+            <option value="Casa" class="bg-slate-950 text-white">Virtual (Desde Casa)</option>
+          </select>
+        </div>
+
+        <!-- Button actions -->
+        <div class="flex flex-wrap items-center gap-3 w-full xl:flex-1 xl:justify-end mt-4 xl:mt-0">
+          <!-- Ver Mapa de Sitios -->
+          <button (click)="mostrarModalMapaSitios = true" 
+                  class="px-4 py-2.5 bg-violet-500/10 hover:bg-violet-500/20 text-violet-300 border border-violet-500/30 text-xs font-bold rounded-xl transition cursor-pointer active:scale-95 whitespace-nowrap flex items-center gap-1.5 shadow-md btn-interactive">
+            📍 Ver Mapa de Sitios
+          </button>
+
+          <!-- Abrir Ronda Registro -->
+          <button (click)="abrirRondaRegistro()" 
+                  [disabled]="rondaTipo === 'Casa'"
+                  class="px-4 py-2.5 bg-indigo-500/10 hover:bg-indigo-500/20 disabled:bg-slate-800/20 text-indigo-300 disabled:text-slate-500 border border-indigo-500/30 disabled:border-slate-800 text-xs font-bold rounded-xl transition cursor-pointer active:scale-95 disabled:scale-100 disabled:cursor-not-allowed whitespace-nowrap flex items-center gap-1.5 shadow-md btn-interactive">
+            📂 Abrir Ronda Registro
+          </button>
+
+          <!-- Abrir Ronda Cambio de Sitio -->
+          <button (click)="abrirRondaCambioSitio()" 
+                  [disabled]="rondaTipo === 'Casa'"
+                  class="px-4 py-2.5 bg-amber-500/10 hover:bg-amber-500/20 disabled:bg-slate-800/20 text-amber-300 disabled:text-slate-500 border border-amber-500/30 disabled:border-slate-800 text-xs font-bold rounded-xl transition cursor-pointer active:scale-95 disabled:scale-100 disabled:cursor-not-allowed whitespace-nowrap flex items-center gap-1.5 shadow-md btn-interactive">
+            🔄 Ronda Cambio de Sitio
+          </button>
+
+          <!-- Abrir Sesión Fichaje -->
+          <button (click)="abrirSesionFichaje()" 
+                  [disabled]="!!rondaActual"
+                  class="px-5 py-2.5 bg-gradient-to-r from-emerald-500 to-teal-650 hover:from-emerald-600 hover:to-teal-750 disabled:from-slate-800 disabled:to-slate-900 text-white disabled:text-slate-500 text-xs font-black rounded-xl border-0 cursor-pointer transition active:scale-95 disabled:scale-100 disabled:cursor-not-allowed shadow-lg shadow-emerald-500/10 disabled:shadow-none whitespace-nowrap flex items-center gap-1.5 btn-interactive">
+            💻 {{ rondaActual ? 'Sesión Abierta' : 'Abrir Sesión Fichaje' }}
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ESTADO DE LA RONDA ACTUAL (Sleek 2-column grid instead of 3) -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      
+      <!-- Card 1: Estado de la Ronda -->
+      <div class="glass-card p-6">
+        <div class="select-none">
+          <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Ronda Activa Hoy</span>
+          <div class="flex items-center gap-2.5 mt-2">
+            <span class="w-2.5 h-2.5 rounded-full" [ngClass]="rondaActual ? 'bg-emerald-500 animate-pulse' : 'bg-rose-500'"></span>
+            <h3 class="text-lg font-black text-white leading-none">
+              {{ rondaActual ? (rondaActual.tipoClase === 'Presencial' ? 'Presencial (Clase)' : 'Desde Casa') : 'Clase Cerrada' }}
+            </h3>
+          </div>
+          <span class="text-[10px] font-semibold text-slate-400 mt-2 block">Estado actual del portal de fichajes para alumnos</span>
+          <div class="flex items-center gap-2 mt-2.5" *ngIf="rondaActual">
+            <span class="text-[9px] font-black px-2.5 py-1 rounded-full border whitespace-nowrap" 
+                  [ngClass]="rondaActual.permitirCambioPC ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-rose-500/10 text-rose-400 border-rose-500/20'">
+              {{ rondaActual.permitirCambioPC ? '🔓 VINCULACIÓN PC PERMITIDA' : '🔒 VINCULACIÓN PC BLOQUEADA' }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Equipos Totales Whitelist -->
+      <div class="glass-card p-6">
+        <div class="select-none">
+          <span class="text-[10px] font-bold text-slate-500 uppercase tracking-widest block">Equipos Habilitados</span>
+          <h2 class="text-3xl font-black text-white mt-1.5 tracking-tight">{{ equipos.length }}</h2>
+          <span class="text-[10px] font-semibold text-slate-400 mt-2 block">PCs registrados y validados en lista blanca de red</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- LISTADOS CRUD Y DETALLES -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <!-- RONDAS RECIENTES (Acceso rápido a la vista de rondas) -->
+      <div class="lg:col-span-5 glass-card p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-black text-white">Rondas Recientes</h3>
+            <p class="text-xs text-slate-400">Accede rápidamente a la lista de asistentes de rondas pasadas.</p>
+          </div>
+          <a [routerLink]="['/rondas']" class="text-xs text-indigo-300 hover:underline">Ver todas</a>
+        </div>
+
+        <div *ngIf="rondasHistorial && rondasHistorial.length > 0" class="space-y-3">
+          <div *ngFor="let r of rondasHistorial | slice:0:6" class="p-3 rounded-xl bg-white/3 border border-white/5 flex items-center justify-between hover:bg-white/5 transition">
+            <div>
+              <div class="text-sm font-bold text-white">{{ r.fecha ? (r.fecha | date:'dd MMM yyyy') : (r.Fecha | date:'dd MMM yyyy') }}</div>
+              <div class="text-[11px] text-slate-300">{{ r.tipoClase || r.tipoClase }}</div>
+            </div>
+            <a [routerLink]="['/rondas']" [queryParams]="{ sessionId: r.id || r.Id }" class="px-3 py-1.5 bg-indigo-500/10 text-indigo-300 rounded-lg text-xs font-bold hover:bg-indigo-500/20">Abrir</a>
+          </div>
+        </div>
+        <div *ngIf="!rondasHistorial || rondasHistorial.length === 0" class="text-sm text-slate-400">No hay rondas anteriores registradas.</div>
+      </div>
+      
+      <!-- SI LA CLASE ES DESDE CASA: INTERFAZ PREMIUM DE PASE DE LISTA DESDE CASA (7 COLUMNAS) -->
+      <div *ngIf="rondaActual && rondaActual.tipoClase === 'Casa'" class="lg:col-span-7 glass-card p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-6">
+            <div class="select-none">
+              <h3 class="text-lg font-black text-white">Pase de Lista (Clase desde Casa)</h3>
+              <p class="text-xs text-slate-400 font-semibold mt-0.5">Controla y registra en tiempo real la asistencia de los alumnos conectados</p>
+            </div>
+            <!-- Refresh button -->
+            <button (click)="cargarEstadoAlumnosDiario()" class="p-2.5 bg-white/5 hover:bg-white/10 text-indigo-300 hover:text-white border border-white/10 text-xs font-bold rounded-xl cursor-pointer transition select-none flex items-center gap-1.5 active:scale-95">
+              🔄 Actualizar
+            </button>
+          </div>
+
+          <div class="space-y-4 max-h-[500px] overflow-y-auto pr-1">
+            <div *ngFor="let est of estudiantesEstado" class="bg-slate-900/40 border border-white/5 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between hover:bg-slate-900/60 transition duration-200 gap-4">
+              
+              <!-- Student Info & Status -->
+              <div class="flex flex-col gap-2 flex-1">
+                <div class="flex items-center gap-3">
+                  <!-- Status color dot indicator -->
+                  <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-black shadow-md border"
+                       [ngClass]="{
+                         'bg-emerald-500/10 text-emerald-400 border-emerald-500/25': est.estado.includes('Fichado') || est.estado.includes('Completo'),
+                         'bg-rose-500/10 text-rose-450 border-rose-500/25': est.estado === 'Falta',
+                         'bg-amber-500/10 text-amber-400 border-amber-500/25': est.estado === 'Retraso',
+                         'bg-slate-800 text-slate-400 border-white/5': est.estado === 'Sin Registrar'
+                       }">
+                    {{ est.name.charAt(0) }}
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-black text-slate-200 leading-none">{{ est.name }}</h4>
+                    <span class="text-[10px] font-bold text-slate-500 mt-1.5 block">
+                      ID: {{ est.id }} <span *ngIf="est.detalle" class="mx-1">•</span> 
+                      <strong [ngClass]="{
+                        'text-emerald-450': est.estado.includes('Fichado') || est.estado.includes('Completo'),
+                        'text-rose-455': est.estado === 'Falta',
+                        'text-amber-450': est.estado === 'Retraso',
+                        'text-slate-400': est.estado === 'Sin Registrar'
+                      }">{{ est.detalle || est.estado }}</strong>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Justificación Recibida para el profesor -->
+                <div *ngIf="est.estado === 'Falta' && est.absence" class="mt-1 pl-1 space-y-1.5 border-l-2 border-rose-500/20 pl-3">
+                  <div class="text-[10px] text-slate-400 font-semibold">
+                    <span class="text-slate-500 font-bold block mb-0.5 text-[8px] tracking-wider">JUSTIFICACIÓN:</span>
+                    <span *ngIf="est.absence.justificacion" class="italic text-slate-300 font-black">"{{ est.absence.justificacion }}"</span>
+                    <span *ngIf="!est.absence.justificacion" class="text-slate-500 italic">No presentada por el alumno</span>
+                  </div>
+
+                  <div class="flex items-center gap-2" *ngIf="est.absence.justificacion">
+                    <span *ngIf="est.absence.estaJustificada" class="text-[9px] font-black px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-lg">
+                      ACEPTADA
+                    </span>
+                    <span *ngIf="!est.absence.estaJustificada" class="text-[9px] font-black px-2 py-0.5 bg-amber-500/10 text-amber-400 border border-amber-500/20 rounded-lg">
+                      PENDIENTE REVISIÓN
+                    </span>
+
+                    <button *ngIf="!est.absence.estaJustificada" (click)="revisarJustificacion(est.absence.id, true)" class="px-2 py-1 rounded bg-emerald-500/10 hover:bg-emerald-500/25 border border-emerald-500/20 text-[9px] font-black text-emerald-350 transition active:scale-90 cursor-pointer">
+                      Aceptar
+                    </button>
+                    <button *ngIf="est.absence.estaJustificada" (click)="revisarJustificacion(est.absence.id, false)" class="px-2 py-1 rounded bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/20 text-[9px] font-black text-rose-350 transition active:scale-90 cursor-pointer">
+                      Rechazar / Desmarcar
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Action Buttons -->
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <!-- Entrada button -->
+                <button *ngIf="est.estado === 'Sin Registrar' || est.estado === 'Falta' || est.estado === 'Retraso'" 
+                        (click)="ficharManual(est.id, 'Entrada')" 
+                        class="px-2.5 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/25 border border-emerald-500/20 text-[10px] font-black text-emerald-350 transition active:scale-95 cursor-pointer">
+                  📥 Entrada
+                </button>
+                
+                <!-- Salida button -->
+                <button *ngIf="est.estado === 'Fichado (Entrada)'" 
+                        (click)="ficharManual(est.id, 'Salida')" 
+                        class="px-2.5 py-1.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/25 border border-indigo-500/20 text-[10px] font-black text-indigo-350 transition active:scale-95 cursor-pointer">
+                  📤 Salida
+                </button>
+
+                <!-- Falta button -->
+                <button *ngIf="est.estado === 'Sin Registrar'" 
+                        (click)="ponerFaltaManual(est.id)" 
+                        class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/20 text-[10px] font-black text-rose-350 transition active:scale-95 cursor-pointer">
+                  ❌ Falta
+                </button>
+
+                <!-- Retraso button -->
+                <button *ngIf="est.estado === 'Sin Registrar'" 
+                        (click)="ponerRetrasoManual(est.id)" 
+                        class="px-2.5 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/25 border border-amber-500/20 text-[10px] font-black text-amber-350 transition active:scale-95 cursor-pointer">
+                  ⚠️ Retraso
+                </button>
+
+                <!-- Limpiar button to correct errors -->
+                <button *ngIf="est.estado !== 'Sin Registrar'" 
+                        (click)="limpiarRegistroManual(est.id)" 
+                        class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 border border-white/10 hover:border-red-500/20 text-[10px] font-bold text-slate-400 hover:text-red-400 transition active:scale-95 cursor-pointer">
+                  🗑️ Limpiar
+                </button>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EQUIPOS AUTORIZADOS CRUD (7 COLUMNAS) -->
+      <div *ngIf="!rondaActual || rondaActual.tipoClase !== 'Casa'" class="lg:col-span-7 glass-card p-6">
+        <div class="flex items-center justify-between mb-6">
+          <div class="select-none">
+            <h3 class="text-lg font-black text-white">Equipos Autorizados (Lista Blanca)</h3>
+            <p class="text-xs text-slate-400 font-semibold mt-0.5">Dispositivos y redes validadas para el fichaje presencial autónomo</p>
+          </div>
+          <button (click)="nuevoEquipo()" class="px-4 py-2.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-extrabold rounded-xl cursor-pointer active:scale-95 transition hover:shadow-lg hover:shadow-emerald-500/5 select-none">
+            Nuevo PC
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse select-none">
+            <thead>
+              <tr class="border-b border-white/5 text-[10px] font-bold text-indigo-300 uppercase tracking-widest">
+                <th class="py-3.5 px-4">Hostname (Nombre)</th>
+                <th class="py-3.5 px-4">Dirección IP</th>
+                <th class="py-3.5 px-4">Estado</th>
+                <th class="py-3.5 px-4 text-right">Acciones</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+              <tr *ngFor="let eq of equipos" class="hover:bg-white/5 transition duration-200">
+                <td class="py-4 px-4 text-xs font-black text-white">{{ eq.nombreDispositivo }}</td>
+                <td class="py-4 px-4 text-xs font-bold text-slate-400">{{ eq.direccionIP }}</td>
+                <td class="py-4 px-4">
+                  <span class="text-[9px] font-black px-2.5 py-1 rounded-full whitespace-nowrap border"
+                        [ngClass]="eq.activo ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' : 'bg-white/5 text-slate-400 border-white/10'">
+                    {{ eq.activo ? 'ACTIVO' : 'INACTIVO' }}
+                  </span>
+                </td>
+                <td class="py-4 px-4 text-right flex items-center justify-end gap-2">
+                  <button (click)="editarEquipo(eq)" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center cursor-pointer active:scale-90 text-[10px] font-bold text-slate-300 transition">
+                    Editar
+                  </button>
+                  <button (click)="eliminarEquipo(eq.id)" class="px-2.5 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 flex items-center justify-center cursor-pointer active:scale-90 text-[10px] font-bold text-red-400 transition">
+                    Eliminar
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="equipos.length === 0" class="text-center">
+                <td colspan="4" class="py-10 text-xs font-bold text-slate-400">
+                  No hay dispositivos registrados en la lista blanca de la clase.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- HISTORIAL RONDAS (5 COLUMNAS) -->
+
+    </div>
+
+  </div>
+
+</main>
+
+<!-- ======================================================== -->
+<!-- MODALES Y POPUPS (Whitelists & Manual registration) -->
+<!-- ======================================================== -->
+
+<!-- MODAL CRUD EQUIPOS -->
+<div *ngIf="mostrarModalEquipo" class="fixed inset-0 bg-[#05080f]/80 flex items-center justify-center p-4 z-50 backdrop-blur-md animate-modal-bg">
+  <div class="bg-slate-900/90 border border-white/10 shadow-2xl rounded-3xl p-6 md:p-8 max-w-md w-full animate-modal-card backdrop-blur-xl">
+    <div class="mb-5 flex justify-between items-center select-none">
+      <div>
+        <h3 class="text-lg font-black text-white">{{ editingEquipo ? 'Modificar Dispositivo' : 'Registrar Dispositivo' }}</h3>
+        <p class="text-xs text-slate-400 font-semibold mt-0.5">Control de credenciales de red del aula</p>
+      </div>
+      <button (click)="mostrarModalEquipo = false" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-450 hover:text-white text-xs font-bold border-0 cursor-pointer transition flex items-center justify-center">
+        ✕
+      </button>
+    </div>
+
+    <form (ngSubmit)="guardarEquipo()" class="space-y-4">
+      <div>
+        <label class="block text-[9px] font-bold text-slate-450 uppercase tracking-widest mb-1.5">Nombre Dispositivo (Hostname)</label>
+        <input [(ngModel)]="equipoForm.nombreDispositivo" name="nombre" placeholder="AULA-01-PC-01" required
+               class="w-full px-4 py-3 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs text-white font-semibold bg-white/5" />
+      </div>
+
+      <div>
+        <label class="block text-[9px] font-bold text-slate-455 uppercase tracking-widest mb-1.5">Dirección IP Estática</label>
+        <input [(ngModel)]="equipoForm.direccionIP" name="ip" placeholder="192.168.1.101" required
+               class="w-full px-4 py-3 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs text-white font-semibold bg-white/5" />
+      </div>
+
+      <div class="flex items-center gap-3 py-2 select-none">
+        <input type="checkbox" [(ngModel)]="equipoForm.activo" name="activo" id="eq_activo" 
+               class="w-4 h-4 text-indigo-500 border-white/10 bg-white/5 rounded focus:ring-indigo-500 cursor-pointer" />
+        <label for="eq_activo" class="text-xs font-bold text-slate-300 cursor-pointer">Dispositivo Habilitado / Activo</label>
+      </div>
+
+      <div class="pt-4 border-t border-white/5 flex items-center justify-end gap-3 select-none">
+        <button type="button" (click)="mostrarModalEquipo = false" class="px-4 py-2.5 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold rounded-xl border border-white/5 cursor-pointer transition">
+          Cancelar
+        </button>
+        <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white text-xs font-bold rounded-xl border-0 cursor-pointer shadow-lg shadow-indigo-500/10 btn-interactive">
+          Guardar Cambios
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL REGISTRO MANUAL (PROFESOR PASE DE LISTA) -->
+<div *ngIf="mostrarModalManual" class="fixed inset-0 bg-[#05080f]/80 flex items-center justify-center p-4 z-50 backdrop-blur-md animate-modal-bg">
+  <div class="bg-slate-900/90 border border-white/10 shadow-2xl rounded-3xl p-6 md:p-8 max-w-md w-full animate-modal-card backdrop-blur-xl">
+    <div class="mb-5 flex justify-between items-center select-none">
+      <div>
+        <h3 class="text-lg font-black text-white">Registrar Asistencia Manual</h3>
+        <p class="text-xs text-slate-400 font-semibold mt-0.5">Asignación directa de faltas o retrasos por el profesor</p>
+      </div>
+      <button (click)="mostrarModalManual = false" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-450 hover:text-white text-xs font-bold border-0 cursor-pointer transition flex items-center justify-center">
+        ✕
+      </button>
+    </div>
+
+    <form (ngSubmit)="guardarRegistroManual()" class="space-y-4">
+      <div>
+        <label class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Seleccionar Alumno</label>
+        <select [(ngModel)]="manualForm.studentId" name="student" 
+                class="w-full px-4 py-3 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs text-white font-bold bg-white/5 cursor-pointer">
+          <option *ngFor="let est of estudiantesList" [value]="est.id" class="bg-slate-900 text-white">{{ est.name }} (ID: {{ est.id }})</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Tipo Registro</label>
+          <select [(ngModel)]="manualForm.type" name="type" 
+                  class="w-full px-4 py-3 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs text-white font-bold bg-white/5 cursor-pointer">
+            <option value="Falta" class="bg-slate-900 text-white">Falta Completa</option>
+            <option value="Retraso" class="bg-slate-900 text-white">Retraso Directo</option>
+          </select>
+        </div>
+
+        <div *ngIf="manualForm.type === 'Retraso'">
+          <label class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Minutos Tarde</label>
+          <input type="number" [(ngModel)]="manualForm.minutes" name="minutes" required
+                 class="w-full px-4 py-3 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs text-white font-bold bg-white/5" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Materia / Asignatura</label>
+        <input [(ngModel)]="manualForm.subject" name="subject" required
+               class="w-full px-4 py-3 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs text-white font-semibold bg-white/5" />
+      </div>
+
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Fecha</label>
+          <input type="date" [(ngModel)]="manualForm.date" name="date" required
+                 class="w-full px-4 py-3 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs text-white font-bold bg-white/5" />
+        </div>
+
+        <div>
+          <label class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Hora</label>
+          <input type="text" [(ngModel)]="manualForm.time" name="time" required placeholder="08:30"
+                 class="w-full px-4 py-3 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs text-white font-bold bg-white/5" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Notas adicionales</label>
+        <input [(ngModel)]="manualForm.text" name="text" placeholder="Razón del retraso o nota"
+               class="w-full px-4 py-3 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs text-white font-semibold bg-white/5" />
+      </div>
+
+      <div class="pt-4 border-t border-white/5 flex items-center justify-end gap-3 select-none">
+        <button type="button" (click)="mostrarModalManual = false" class="px-4 py-2.5 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold rounded-xl border border-white/5 cursor-pointer transition">
+          Cancelar
+        </button>
+        <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white text-xs font-bold rounded-xl border-0 cursor-pointer shadow-lg shadow-indigo-500/10 btn-interactive">
+          Registrar Asistencia
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL REGISTRO DE PC ALUMNO -->
+<div *ngIf="mostrarModalVincularPc" class="fixed inset-0 bg-[#05080f]/80 flex items-center justify-center p-4 z-50 backdrop-blur-md animate-modal-bg">
+  <div class="bg-slate-900/90 border border-white/10 shadow-2xl rounded-3xl p-6 md:p-8 max-w-md w-full animate-modal-card backdrop-blur-xl">
+    <div class="mb-5 flex justify-between items-center select-none">
+      <div>
+        <h3 class="text-lg font-black text-white">Vincular mi PC del Aula</h3>
+        <p class="text-xs text-slate-400 font-semibold mt-0.5">Asigna el equipo actual a tu cuenta para poder fichar</p>
+      </div>
+      <button (click)="mostrarModalVincularPc = false" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-450 hover:text-white text-xs font-bold border-0 cursor-pointer transition flex items-center justify-center">
+        ✕
+      </button>
+    </div>
+
+    <form (ngSubmit)="registrarMiPc()" class="space-y-4">
+      <div>
+        <label class="block text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1.5">Nombre del PC (Hostname)</label>
+        <input [(ngModel)]="miPcForm.nombre" name="nombrePc" placeholder="AULA-01-PC-05" required
+               class="w-full px-4 py-3 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs text-white font-semibold bg-white/5" />
+      </div>
+
+      <div>
+        <label class="block text-[9px] font-bold text-slate-455 uppercase tracking-widest mb-1.5">Direccion IP Actual</label>
+        <input [(ngModel)]="miPcForm.ip" name="ipPc" placeholder="10.203.1.20" required
+               class="w-full px-4 py-3 border border-white/10 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs text-white font-semibold bg-white/5" />
+      </div>
+
+      <div class="pt-4 border-t border-white/5 flex items-center justify-end gap-3 select-none">
+        <button type="button" (click)="mostrarModalVincularPc = false" class="px-4 py-2.5 bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold rounded-xl border border-white/5 cursor-pointer transition">
+          Cancelar
+        </button>
+        <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white text-xs font-bold rounded-xl border-0 cursor-pointer shadow-lg shadow-indigo-500/10 btn-interactive">
+          Vincular Dispositivo
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL JUSTIFICAR FALTA -->
+<div *ngIf="mostrarModalJustificar" class="fixed inset-0 bg-[#05080f]/80 flex items-center justify-center p-4 z-50 backdrop-blur-md animate-modal-bg">
+  <div class="bg-slate-900/90 border border-white/10 shadow-2xl rounded-3xl p-6 md:p-8 max-w-md w-full animate-modal-card backdrop-blur-xl">
+    <div class="mb-5 flex justify-between items-center select-none">
+      <div>
+        <h3 class="text-lg font-black text-white">Justificar Falta</h3>
+        <p class="text-xs text-slate-400 font-semibold mt-0.5">Introduce el motivo de tu falta de asistencia</p>
+      </div>
+      <button (click)="mostrarModalJustificar = false" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-450 hover:text-white text-xs font-bold border-0 cursor-pointer transition flex items-center justify-center">
+        ✕
+      </button>
+    </div>
+
+    <form (ngSubmit)="guardarJustificacion()" class="space-y-4">
+      <div>
+        <label class="block text-[9px] font-bold text-slate-455 uppercase tracking-widest mb-1.5 pl-1 select-none font-sans">Texto de la Justificación</label>
+        <textarea [(ngModel)]="justificacionForm.texto" name="textoJustificacion" rows="4" maxlength="500" required
+                  placeholder="Ej: Cita médica familiar, problemas de salud, gestiones administrativas justificadas..."
+                  class="w-full px-4 py-3 bg-slate-950/80 border border-white/10 hover:border-indigo-500/40 focus:border-indigo-500 rounded-2xl text-xs text-white font-medium focus:outline-none focus:ring-4 focus:ring-indigo-500/10 placeholder-slate-600 transition resize-none"></textarea>
+      </div>
+
+      <div class="flex items-center gap-3 pt-2">
+        <button type="button" (click)="mostrarModalJustificar = false" class="flex-1 py-3 bg-white/5 hover:bg-white/10 text-xs font-black text-slate-300 hover:text-white rounded-2xl border border-white/10 hover:border-white/20 cursor-pointer active:scale-95 transition">
+          Cancelar
+        </button>
+        <button type="submit" class="flex-1 py-3 bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600 hover:to-indigo-700 text-xs font-black text-white rounded-2xl border-0 cursor-pointer active:scale-95 transition shadow-lg shadow-indigo-500/20 animate-pulse-subtle">
+          Enviar Justificación
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL ADVERTENCIA RONDA REGISTRO -->
+<div *ngIf="mostrarModalRondaRegistro" class="fixed inset-0 bg-[#05080f]/80 flex items-center justify-center p-4 z-50 backdrop-blur-md animate-modal-bg">
+  <div class="bg-slate-900/90 border border-rose-500/20 shadow-2xl rounded-3xl p-6 md:p-8 max-w-md w-full animate-modal-card backdrop-blur-xl">
+    <div class="mb-5 flex justify-between items-center select-none">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">⚠️</span>
+        <div>
+          <h3 class="text-lg font-black text-white">Advertencia de Limpieza</h3>
+          <p class="text-xs text-rose-400 font-bold mt-0.5">Eliminación física de la lista blanca</p>
+        </div>
+      </div>
+      <button (click)="mostrarModalRondaRegistro = false" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-455 hover:text-white text-xs font-bold border-0 cursor-pointer transition flex items-center justify-center">
+        ✕
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <p class="text-xs text-slate-300 leading-relaxed font-semibold">
+        Al abrir la ronda de registro, <strong class="text-rose-400">se eliminará de forma permanente toda la lista blanca de equipos autorizados</strong>. 
+      </p>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Esto permitirá que los alumnos introduzcan y asocien sus ordenadores por primera vez desde cero. ¿Deseas continuar con esta acción?
+      </p>
+      
+      <div class="flex items-center gap-3 pt-2">
+        <button type="button" (click)="mostrarModalRondaRegistro = false" class="flex-1 py-3 bg-white/5 hover:bg-white/10 text-xs font-black text-slate-300 hover:text-white rounded-2xl border border-white/10 hover:border-white/20 cursor-pointer active:scale-95 transition">
+          Cancelar
+        </button>
+        <button type="button" (click)="confirmarRondaRegistro()" class="flex-1 py-3 bg-gradient-to-r from-rose-500 to-red-650 hover:from-rose-600 hover:to-red-755 text-xs font-black text-white rounded-2xl border-0 cursor-pointer active:scale-95 transition shadow-lg shadow-rose-500/20">
+          Sí, eliminar y abrir
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ADVERTENCIA RONDA CAMBIO SITIO -->
+<div *ngIf="mostrarModalRondaCambioSitio" class="fixed inset-0 bg-[#05080f]/80 flex items-center justify-center p-4 z-50 backdrop-blur-md animate-modal-bg">
+  <div class="bg-slate-900/90 border border-amber-500/20 shadow-2xl rounded-3xl p-6 md:p-8 max-w-md w-full animate-modal-card backdrop-blur-xl">
+    <div class="mb-5 flex justify-between items-center select-none">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🔄</span>
+        <div>
+          <h3 class="text-lg font-black text-white">Confirmar Cambio de Sitio</h3>
+          <p class="text-xs text-amber-400 font-bold mt-0.5">Desvinculación masiva de usuarios</p>
+        </div>
+      </div>
+      <button (click)="mostrarModalRondaCambioSitio = false" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-455 hover:text-white text-xs font-bold border-0 cursor-pointer transition flex items-center justify-center">
+        ✕
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <p class="text-xs text-slate-300 leading-relaxed font-semibold">
+        Al abrir la ronda de cambio de sitio, <strong class="text-amber-400">todos los ordenadores de la lista blanca perderán su asignación de usuario actual</strong>.
+      </p>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Los equipos continuarán registrados en la base de datos, lo que permitirá a los alumnos asociarse a un equipo diferente al sentarse. ¿Deseas continuar?
+      </p>
+      
+      <div class="flex items-center gap-3 pt-2">
+        <button type="button" (click)="mostrarModalRondaCambioSitio = false" class="flex-1 py-3 bg-white/5 hover:bg-white/10 text-xs font-black text-slate-300 hover:text-white rounded-2xl border border-white/10 hover:border-white/20 cursor-pointer active:scale-95 transition">
+          Cancelar
+        </button>
+        <button type="button" (click)="confirmarRondaCambioSitio()" class="flex-1 py-3 bg-gradient-to-r from-amber-500 to-yellow-650 hover:from-amber-600 hover:to-yellow-755 text-xs font-black text-white rounded-2xl border-0 cursor-pointer active:scale-95 transition shadow-lg shadow-amber-500/20">
+          Confirmar Cambio
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MAPA DE SITIOS (CAMBIOS DE SITIO) -->
+<div *ngIf="mostrarModalMapaSitios" class="fixed inset-0 bg-[#05080f]/80 flex items-center justify-center p-4 z-50 backdrop-blur-md animate-modal-bg">
+  <div class="bg-slate-900/90 border border-white/10 shadow-2xl rounded-3xl p-6 md:p-8 max-w-4xl w-full animate-modal-card backdrop-blur-xl">
+    <div class="mb-5 flex justify-between items-center select-none">
+      <div>
+        <h3 class="text-lg font-black text-white">📍 Mapa de Sitios / Equipos Asignados</h3>
+        <p class="text-xs text-slate-400 font-semibold mt-0.5">Control y mapeo de alumnos asociados a ordenadores de la clase</p>
+      </div>
+      <button (click)="mostrarModalMapaSitios = false" class="w-8 h-8 rounded-full bg-white/5 hover:bg-white/10 text-slate-455 hover:text-white text-xs font-bold border-0 cursor-pointer transition flex items-center justify-center">
+        ✕
+      </button>
+    </div>
+
+    <!-- Contenido del mapa -->
+    <div class="space-y-4 max-h-[500px] overflow-y-auto pr-1">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse select-none">
+          <thead>
+            <tr class="border-b border-white/5 text-[10px] font-bold text-indigo-300 uppercase tracking-widest">
+              <th class="py-3 px-4">Equipo (Hostname)</th>
+              <th class="py-3 px-4">Dirección IP</th>
+              <th class="py-3 px-4">Alumno Asignado</th>
+              <th class="py-3 px-4">Fecha de Asignación</th>
+              <th class="py-3 px-4 text-right">Acción</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-white/5">
+            <tr *ngFor="let eq of equipos" class="hover:bg-white/5 transition duration-200">
+              <td class="py-4 px-4 text-xs font-black text-white">💻 {{ eq.nombreDispositivo }}</td>
+              <td class="py-4 px-4 text-xs font-bold text-slate-400">{{ eq.direccionIP }}</td>
+              <td class="py-4 px-4">
+                <span class="text-xs font-bold px-2.5 py-1.5 rounded-lg border whitespace-nowrap"
+                      [ngClass]="eq.studentId ? 'bg-indigo-500/10 text-indigo-300 border-indigo-500/25' : 'bg-slate-800/40 text-slate-500 border-white/5'">
+                  👤 {{ getNombreEstudiante(eq.studentId) }}
+                </span>
+              </td>
+              <td class="py-4 px-4 text-xs font-semibold text-slate-500">
+                {{ eq.studentId ? (eq.fechaAsignacion ? (eq.fechaAsignacion | date:'dd MMM, HH:mm') : 'Reciente') : '-' }}
+              </td>
+              <td class="py-4 px-4 text-right">
+                <button *ngIf="eq.studentId" (click)="desvincularPcProfesor(eq)" class="px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-[10px] font-bold text-rose-400 transition active:scale-95 cursor-pointer">
+                  Desvincular
+                </button>
+                <span *ngIf="!eq.studentId" class="text-[10px] text-slate-600 font-bold pr-2">Disponible</span>
+              </td>
+            </tr>
+            <tr *ngIf="equipos.length === 0" class="text-center">
+              <td colspan="5" class="py-10 text-xs font-bold text-slate-400">
+                No hay equipos registrados actualmente en la lista blanca de la clase.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FLOATING NOTIFICATION (TOAST) -->
+<div *ngIf="toast.show" 
+     class="fixed bottom-6 right-6 z-[9999] flex items-center gap-3 px-5 py-4 rounded-2xl border backdrop-blur-md shadow-2xl transition duration-300 transform translate-y-0 animate-fadeIn"
+     [ngClass]="{
+       'bg-emerald-500/15 border-emerald-500/30 text-emerald-350 shadow-emerald-500/10': toast.type === 'success',
+       'bg-rose-500/15 border-rose-500/30 text-rose-350 shadow-rose-500/10': toast.type === 'error',
+       'bg-amber-500/15 border-amber-500/30 text-amber-350 shadow-amber-500/10': toast.type === 'warning',
+       'bg-indigo-500/15 border-indigo-500/30 text-indigo-350 shadow-indigo-500/10': toast.type === 'info'
+     }">
+  <!-- Icon -->
+  <div class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-black"
+       [ngClass]="{
+         'bg-emerald-500/20 text-emerald-450': toast.type === 'success',
+         'bg-rose-500/20 text-rose-450': toast.type === 'error',
+         'bg-amber-500/20 text-amber-400': toast.type === 'warning',
+         'bg-indigo-500/20 text-indigo-400': toast.type === 'info'
+       }">
+    <span *ngIf="toast.type === 'success'">✓</span>
+    <span *ngIf="toast.type === 'error'">✕</span>
+    <span *ngIf="toast.type === 'warning'">⚠</span>
+    <span *ngIf="toast.type === 'info'">ℹ</span>
+  </div>
+  <!-- Message -->
+  <div class="text-xs font-extrabold tracking-tight leading-normal max-w-sm">
+    {{ toast.message }}
+  </div>
+  <!-- Close button -->
+  <button (click)="toast.show = false" class="ml-2 text-slate-400 hover:text-white text-xs font-black cursor-pointer bg-transparent border-0 select-none">
+    ✕
+  </button>
+</div>
+
